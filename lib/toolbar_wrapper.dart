@@ -36,6 +36,22 @@ class ToolbarWrapper {
     return '${date.year.toString()}-$formattedMonth-$formattedDay';
   }
 
+  bool isBeforeToday() {
+    DateTime today = DateTime.now();
+    if (date.year < today.year) {
+      return true;
+    } else if (date.year == today.year) {
+      if (date.month < today.month) {
+        return true;
+      } else if (date.month == today.month) {
+        if (date.day < today.day) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   Uri _getUrl() {
     // https://api.nasa.gov/planetary/apod?api_key=ECFy7RhZ6S9Dsb2DG9r1ypjgZi2uuZSetEitb1Fo&hd=True&date=2025-08-15
     return Uri.parse(

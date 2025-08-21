@@ -44,51 +44,89 @@ class _HomescreenState extends State<Homescreen> {
                 icon: const Icon(Icons.landscape_rounded))
           ],
         ),
-        body: Column(
-          children: [
-            const SizedBox(
-              height: 20,
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CustomMaterialButton(
-                    buttonFunction: () async {
-                      widget.toolbarWrapper.date = await showDatePicker(
-                              context: context,
-                              firstDate: DateTime(2000),
-                              lastDate: DateTime.now()) ??
-                          DateTime.now();
-                      setState(() {});
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              const SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CustomMaterialButton(
+                      buttonFunction: () async {
+                        widget.toolbarWrapper.date = await showDatePicker(
+                                context: context,
+                                firstDate: DateTime(2000),
+                                lastDate: DateTime.now()) ??
+                            DateTime.now();
+                        setState(() {});
+                      },
+                      buttonText: 'Choose Date'),
+                  CustomMaterialButton(
+                    buttonFunction: () {
+                      setState(() {
+                        widget.toolbarWrapper.updateFetched = false;
+                      });
+                      widget.toolbarWrapper
+                          .fetchImageMetadata()
+                          .then((_) => setState(() {}));
                     },
-                    buttonText: 'Choose Date'),
-                CustomMaterialButton(
-                  buttonFunction: () {
-                    setState(() {
-                      widget.toolbarWrapper.updateFetched = false;
-                    });
-                    widget.toolbarWrapper
-                        .fetchImageMetadata()
-                        .then((_) => setState(() {}));
-                  },
-                  buttonText: 'Fetch',
-                ),
-                Flexible(
-                    child: Text(
-                        'Selected Day: ${widget.toolbarWrapper.getFormattedDate()}'))
-              ],
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            (widget.toolbarWrapper.isFetched)
-                ? (widget.toolbarWrapper.imagePresent)
-                    ? widget.toolbarWrapper.fetchImage(context)
-                    : const Text('No image is present')
-                : const CircularProgressIndicator(
-                    color: Colors.red,
+                    buttonText: 'Fetch',
                   ),
-          ],
+                  Flexible(
+                      child: Text(
+                          'Selected Day: ${widget.toolbarWrapper.getFormattedDate()}'))
+                ],
+              ),
+              const SizedBox(
+                height: 20,
+              ),
+              (widget.toolbarWrapper.isFetched)
+                  ? (widget.toolbarWrapper.imagePresent)
+                      ? widget.toolbarWrapper.fetchImage(context)
+                      : const Text('No image is present')
+                  : const CircularProgressIndicator(
+                      color: Colors.red,
+                    ),
+              const SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  CustomMaterialButton(
+                      buttonFunction: () {
+                        setState(() {
+                          widget.toolbarWrapper.date = widget
+                              .toolbarWrapper.date
+                              .subtract(const Duration(days: 1));
+                          widget.toolbarWrapper.updateFetched = false;
+                        });
+                        widget.toolbarWrapper
+                            .fetchImageMetadata()
+                            .then((_) => setState(() {}));
+                      },
+                      buttonText: 'Previous Day'),
+                  CustomMaterialButton(
+                      buttonFunction: () {
+                        if (widget.toolbarWrapper.isBeforeToday()) {
+                          setState(() {
+                            widget.toolbarWrapper.date = widget
+                                .toolbarWrapper.date
+                                .add(const Duration(days: 1));
+                            widget.toolbarWrapper.updateFetched = false;
+                          });
+                          widget.toolbarWrapper
+                              .fetchImageMetadata()
+                              .then((_) => setState(() {}));
+                        }
+                      },
+                      buttonText: 'Next Day')
+                ],
+              )
+            ],
+          ),
         ));
   }
 }
